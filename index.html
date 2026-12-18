@@ -277,6 +277,7 @@
 
         <div class="panel">
           <form id="dispoForm">
+          <input type="text" name="website_hp" autocomplete="off" tabindex="-1" aria-hidden="true" style="position:absolute;left:-9999px;opacity:0;height:0;width:0;" />
             <div class="form-grid">
               <div class="field">
                 <label for="dName">Full Name</label>
@@ -308,6 +309,17 @@
               <a class="btn btn-outline-dark" href="tel:5617025541">Call / Text 561-702-5541</a>
             </div>
           </form>
+          <div class="form-thanks" id="dispoFormThanks" hidden role="status" aria-live="polite">
+            <h3>Thank you! Your info was sent to Rich Vidot.</h3>
+            <p>Rich will follow up with you. Want to see new off-market Florida opportunities on your phone? Join Rich&rsquo;s private WhatsApp buyers group, or call or text him directly.</p>
+            <div class="form-status-actions">
+              <a class="btn btn-whatsapp" href="https://chat.whatsapp.com/GBynzHb7upX8Ypv32L4CGY?mode=gi_t" target="_blank" rel="noopener noreferrer">Join Private WhatsApp Buyers Group</a>
+              <a class="btn btn-outline-dark" href="tel:5617025541">Call / Text 561-702-5541</a>
+            </div>
+          </div>
+          <div class="form-error" id="dispoFormError" hidden role="alert">
+            <strong>Sorry, your info could not be sent.</strong> Please call or text Rich at <a href="tel:5617025541">561-702-5541</a> or email<br /><a href="mailto:richard@oasispropertyinvestments.com">richard@oasispropertyinvestments.com</a>.
+          </div>
         </div>
       </div>
     </section>
@@ -349,26 +361,67 @@
 
   <script>
     (function () {
-      var form = document.getElementById('dispoForm');
-      if (!form) return;
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var name = document.getElementById('dName').value.trim();
-        var phone = document.getElementById('dPhone').value.trim();
-        var email = document.getElementById('dEmail').value.trim();
-        var role = document.getElementById('dRole').value;
-        var details = document.getElementById('dDetails').value.trim();
-        var body = [
-          'Oasis Property Dispo Inquiry',
-          'Name: ' + name,
-          'Phone: ' + phone,
-          'Email: ' + email,
-          'Type: ' + role,
-          'Details: ' + (details || 'Not specified')
-        ].join('\n');
-        window.location.href = 'mailto:richard@oasispropertyinvestments.com?subject=' +
-          encodeURIComponent('Dispo Inquiry — ' + name) +
-          '&body=' + encodeURIComponent(body);
+      var GHL_WEBHOOK = 'https://services.leadconnectorhq.com/hooks/J00r04aSeEglO2mAv9MT/webhook-trigger/04c7d773-be6c-409f-9ed5-6cede7047187';
+      function localIso(d) {
+        var off = -d.getTimezoneOffset(), sign = off >= 0 ? '+' : '-', a = Math.abs(off);
+        function p(n) { return (n < 10 ? '0' : '') + n; }
+        return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + 'T' + p(d.getHours()) + ':' + p(d.getMinutes()) + ':' + p(d.getSeconds()) + sign + p(Math.floor(a / 60)) + ':' + p(a % 60);
+      }
+      function splitName(full) {
+        var parts = full.split(/\s+/).filter(Boolean);
+        return { first: parts[0] || '', last: parts.slice(1).join(' ') };
+      }
+      function wireGhlForm(form, buildPayload) {
+        if (!form) return;
+        var btn = form.querySelector('button[type="submit"]');
+        var btnLabel = btn ? btn.textContent : '';
+        var thanks = document.getElementById(form.id + 'Thanks');
+        var errBox = document.getElementById(form.id + 'Error');
+        function showThanks() {
+          form.reset();
+          form.hidden = true;
+          if (errBox) errBox.hidden = true;
+          if (thanks) { thanks.hidden = false; thanks.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+        }
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var hp = form.querySelector('input[name="website_hp"]');
+          if (hp && hp.value.trim() !== '') { showThanks(); return; }
+          if (btn) { btn.disabled = true; btn.textContent = 'Submitting\u2026'; }
+          if (errBox) errBox.hidden = true;
+          fetch(GHL_WEBHOOK, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(buildPayload())
+          }).then(function (res) {
+            if (!res.ok) throw new Error('HTTP ' + res.status);
+            showThanks();
+          }).catch(function () {
+            if (btn) { btn.disabled = false; btn.textContent = btnLabel; }
+            if (errBox) { errBox.hidden = false; errBox.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+          });
+        });
+      }
+
+      wireGhlForm(document.getElementById('dispoForm'), function () {
+        var full = document.getElementById('dName').value.trim();
+        var n = splitName(full);
+        return {
+          full_name: full,
+          first_name: n.first,
+          last_name: n.last,
+          email: document.getElementById('dEmail').value.trim(),
+          phone: document.getElementById('dPhone').value.trim(),
+          target_areas: '',
+          price_ranges: '',
+          other_criteria: '',
+          inquiry_type: document.getElementById('dRole').value,
+          details: document.getElementById('dDetails').value.trim(),
+          source: 'oasispropertydispo.com',
+          form: 'dispoForm',
+          submitted_at: localIso(new Date()),
+          website_hp: ''
+        };
       });
     })();
   </script>
