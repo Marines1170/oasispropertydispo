@@ -122,6 +122,9 @@ h1, h2, h3, h4 {
   color: var(--muted);
   letter-spacing: 0.03em;
 }
+.brand-link { display: flex; align-items: center; text-decoration: none; }
+.brand-logo { height: 62px; width: auto; }
+.footer-logo { height: 96px; width: auto; margin-bottom: 12px; }
 .nav-links {
   display: flex;
   align-items: center;
@@ -517,4 +520,12 @@ h1, h2, h3, h4 {
   .hero { padding: 48px 0 44px; }
   .section { padding: 52px 0; }
   .header-cta { padding: 9px 14px; font-size: 13.5px; }
+  .brand-logo { height: 50px; }
+}
+
+/* grid min-width fix: keep single-column grids within the phone screen */
+.contact-grid > *, .hero-grid > *, .pathways-grid > *, .about-grid > *, .footer-grid > *, .form-grid > * { min-width: 0; }
+.field input, .field select, .field textarea { width: 100%; max-width: 100%; min-width: 0; }
+@media (max-width: 960px) {
+  .contact-grid, .hero-grid, .pathways-grid, .about-grid, .footer-grid { grid-template-columns: minmax(0, 1fr); }
 }
