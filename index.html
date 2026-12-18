@@ -287,6 +287,10 @@
                 <input id="dPhone" type="tel" placeholder="(561) 555-0199" required />
               </div>
               <div class="field field-full">
+                <label for="dEmail">Email Address</label>
+                <input id="dEmail" name="email" type="email" placeholder="you@email.com" autocomplete="email" required />
+              </div>
+              <div class="field field-full">
                 <label for="dRole">How would you like to work with us?</label>
                 <select id="dRole">
                   <option value="Cash / Hard-Money Buyer (Submit Buy Box)">Cash / Hard-Money Buyer (Submit Buy Box)</option>
@@ -351,12 +355,14 @@
         e.preventDefault();
         var name = document.getElementById('dName').value.trim();
         var phone = document.getElementById('dPhone').value.trim();
+        var email = document.getElementById('dEmail').value.trim();
         var role = document.getElementById('dRole').value;
         var details = document.getElementById('dDetails').value.trim();
         var body = [
           'Oasis Property Dispo Inquiry',
           'Name: ' + name,
           'Phone: ' + phone,
+          'Email: ' + email,
           'Type: ' + role,
           'Details: ' + (details || 'Not specified')
         ].join('\n');
